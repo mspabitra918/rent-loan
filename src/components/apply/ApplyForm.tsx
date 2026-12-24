@@ -3,7 +3,6 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { CallbackPicker } from "@/components/apply/CallbackPicker";
-import { PhoneCheck } from "@/components/apply/PhoneCheck";
 import { captchaEnabled, Turnstile } from "@/components/apply/Turnstile";
 import {
   CheckField,
@@ -26,8 +25,8 @@ import {
   type Values,
 } from "@/lib/application";
 import { readAttribution, saveAttribution } from "@/lib/attribution";
-import { browserTimeZone, formatPhone, money } from "@/lib/format";
 import { FALLBACK_PUBLIC_CONFIG } from "@/lib/fallback-public-config";
+import { browserTimeZone, formatPhone, money } from "@/lib/format";
 import { metaCookies, trackingAllowed, trackLead } from "@/lib/tracking";
 import type {
   ApplicationResult,
@@ -67,9 +66,7 @@ export function ApplyForm({
 }) {
   const router = useRouter();
   const offlinePreview = initialConfig === null;
-  const [config, setConfig] = useState(
-    initialConfig ?? FALLBACK_PUBLIC_CONFIG,
-  );
+  const [config, setConfig] = useState(initialConfig ?? FALLBACK_PUBLIC_CONFIG);
   const [step, setStep] = useState<Step>(1);
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
   const [errors, setErrors] = useState<Errors>({});
@@ -299,7 +296,7 @@ export function ApplyForm({
         {STEPS[step]}
       </h2>
 
-      {offlinePreview && (
+      {/* {offlinePreview && (
         <p
           role="status"
           className="mt-4 rounded-cell bg-accent-tint px-4 py-3 text-sm font-semibold"
@@ -307,123 +304,123 @@ export function ApplyForm({
           Preview mode: the application service is unavailable. You can view
           the form, but applications cannot be submitted.
         </p>
-      )}
+      )} */}
       <form
-          ref={form}
-          noValidate
-          onSubmit={onSubmit}
-          className="mt-5 grid gap-5"
-        >
-          {step === 1 && (
-            <>
-              <div>
-                <TextField
-                  {...text("loanAmount")}
-                  label="How much do you need?"
-                  big
-                  currency
-                  inputMode="numeric"
-                  autoComplete="off"
-                  hint={`${money(config.loan.min)} to ${money(config.loan.max)}, in steps of ${money(config.loan.step)}.`}
-                />
-                <div
-                  className="mt-3 grid grid-cols-4 gap-2"
-                  role="group"
-                  aria-label="Common amounts"
-                >
-                  {quickAmounts(config.loan).map((amount) => (
-                    <button
-                      key={amount}
-                      type="button"
-                      aria-pressed={parseMoney(values.loanAmount) === amount}
-                      className="min-h-11 rounded-cell border border-line text-[0.9375rem] font-semibold tabular-nums transition-colors hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand"
-                      onClick={() =>
-                        set("loanAmount", amount.toLocaleString("en-US"))
-                      }
-                    >
-                      {money(amount)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <SelectField
-                {...choice("state")}
-                label="Which state do you live in?"
-                placeholder="Choose your state"
-                autoComplete="address-level1"
-                options={config.states.map((s) => ({
-                  value: s.code,
-                  label: s.name,
-                }))}
-              />
-            </>
-          )}
-
-          {step === 2 && (
-            <>
+        ref={form}
+        noValidate
+        onSubmit={onSubmit}
+        className="mt-5 grid gap-5"
+      >
+        {step === 1 && (
+          <>
+            <div>
               <TextField
-                {...text("monthlyIncome")}
-                label="Monthly income before tax"
+                {...text("loanAmount")}
+                label="How much do you need?"
+                big
                 currency
-                inputMode="decimal"
-                autoComplete="off"
-              />
-              <SelectField
-                {...choice("employment")}
-                label="How do you earn it?"
-                placeholder="Choose one"
-                options={config.employmentTypes}
-              />
-              <SelectField
-                {...choice("payFrequency")}
-                label="How often are you paid?"
-                placeholder="Choose one"
-                options={config.payFrequencies}
-              />
-              <SelectField
-                {...choice("accountType")}
-                label="Bank account type"
-                placeholder="Choose one"
-                options={config.accountTypes}
-              />
-              <TextField
-                label="Routing number"
-                name="routingNumber"
                 inputMode="numeric"
                 autoComplete="off"
-                maxLength={9}
-                value={values.routingNumber}
-                error={errors.routingNumber}
-                hint="9 digits, at the bottom left of a check or in your bank's app. We do not ask for your account number here."
-                onChange={(e) =>
-                  set("routingNumber", e.target.value.replace(/\D/g, ""))
-                }
+                hint={`${money(config.loan.min)} to ${money(config.loan.max)}, in steps of ${money(config.loan.step)}.`}
               />
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <TextField
-                  {...text("firstName")}
-                  label="First name"
-                  autoComplete="given-name"
-                />
-                <TextField
-                  {...text("lastName")}
-                  label="Last name"
-                  autoComplete="family-name"
-                />
+              <div
+                className="mt-3 grid grid-cols-4 gap-2"
+                role="group"
+                aria-label="Common amounts"
+              >
+                {quickAmounts(config.loan).map((amount) => (
+                  <button
+                    key={amount}
+                    type="button"
+                    aria-pressed={parseMoney(values.loanAmount) === amount}
+                    className="min-h-11 rounded-cell border border-line text-[0.9375rem] font-semibold tabular-nums transition-colors hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand"
+                    onClick={() =>
+                      set("loanAmount", amount.toLocaleString("en-US"))
+                    }
+                  >
+                    {money(amount)}
+                  </button>
+                ))}
               </div>
+            </div>
+            <SelectField
+              {...choice("state")}
+              label="Which state do you live in?"
+              placeholder="Choose your state"
+              autoComplete="address-level1"
+              options={config.states.map((s) => ({
+                value: s.code,
+                label: s.name,
+              }))}
+            />
+          </>
+        )}
+
+        {step === 2 && (
+          <>
+            <TextField
+              {...text("monthlyIncome")}
+              label="Monthly income before tax"
+              currency
+              inputMode="decimal"
+              autoComplete="off"
+            />
+            <SelectField
+              {...choice("employment")}
+              label="How do you earn it?"
+              placeholder="Choose one"
+              options={config.employmentTypes}
+            />
+            <SelectField
+              {...choice("payFrequency")}
+              label="How often are you paid?"
+              placeholder="Choose one"
+              options={config.payFrequencies}
+            />
+            <SelectField
+              {...choice("accountType")}
+              label="Bank account type"
+              placeholder="Choose one"
+              options={config.accountTypes}
+            />
+            <TextField
+              label="Routing number"
+              name="routingNumber"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={9}
+              value={values.routingNumber}
+              error={errors.routingNumber}
+              hint="9 digits, at the bottom left of a check or in your bank's app. We do not ask for your account number here."
+              onChange={(e) =>
+                set("routingNumber", e.target.value.replace(/\D/g, ""))
+              }
+            />
+          </>
+        )}
+
+        {step === 3 && (
+          <>
+            <div className="grid gap-5 sm:grid-cols-2">
               <TextField
-                {...text("email")}
-                label="Email"
-                type="email"
-                inputMode="email"
-                autoComplete="email"
+                {...text("firstName")}
+                label="First name"
+                autoComplete="given-name"
               />
-              {/* {config.otpRequired === false ? (
+              <TextField
+                {...text("lastName")}
+                label="Last name"
+                autoComplete="family-name"
+              />
+            </div>
+            <TextField
+              {...text("email")}
+              label="Email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+            />
+            {/* {config.otpRequired === false ? (
                 <TextField
                   label="Mobile number"
                   name="phone"
@@ -447,175 +444,173 @@ export function ApplyForm({
                     setErrors((e) => ({ ...e, phone: undefined }));
                   }}
                 /> */}
-              {/* )} */}
+            {/* )} */}
 
-              <TextField
-                label="Mobile number"
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                inputMode="tel"
-                value={values.phone}
-                error={errors.phone}
-                onChange={(e) => set("phone", formatPhone(e.target.value))}
-              />
+            <TextField
+              label="Mobile number"
+              name="phone"
+              type="tel"
+              autoComplete="tel"
+              inputMode="tel"
+              value={values.phone}
+              error={errors.phone}
+              onChange={(e) => set("phone", formatPhone(e.target.value))}
+            />
 
-              <fieldset>
-                <legend className="mb-1.5 font-semibold">
-                  When should we call you?
-                </legend>
-                <div className="grid gap-2">
-                  {CALL_CHOICES.map(({ value, label }) => {
-                    return (
-                      <label
-                        key={value}
-                        className="flex min-h-13 items-center gap-3 rounded-cell border border-line px-4 transition-colors has-checked:border-brand has-checked:bg-brand-tint"
-                      >
-                        <input
-                          type="radio"
-                          name="verificationChoice"
-                          className="size-5 accent-brand"
-                          checked={values.verificationChoice === value}
-                          data-invalid={
-                            errors.verificationChoice ? true : undefined
-                          }
-                          onChange={() => set("verificationChoice", value)}
-                        />
-                        {label}
-                      </label>
-                    );
-                  })}
-                </div>
-                <FieldError>{errors.verificationChoice}</FieldError>
-                {values.verificationChoice === "scheduled" &&
-                  (offlinePreview ? (
-                    <p className="mt-3 text-sm text-ink-soft">
-                      Available callback times cannot be loaded in preview
-                      mode.
-                    </p>
-                  ) : (
+            <fieldset>
+              <legend className="mb-1.5 font-semibold">
+                When should we call you?
+              </legend>
+              <div className="grid gap-2">
+                {CALL_CHOICES.map(({ value, label }) => {
+                  return (
+                    <label
+                      key={value}
+                      className="flex min-h-13 items-center gap-3 rounded-cell border border-line px-4 transition-colors has-checked:border-brand has-checked:bg-brand-tint"
+                    >
+                      <input
+                        type="radio"
+                        name="verificationChoice"
+                        className="size-5 accent-brand"
+                        checked={values.verificationChoice === value}
+                        data-invalid={
+                          errors.verificationChoice ? true : undefined
+                        }
+                        onChange={() => set("verificationChoice", value)}
+                      />
+                      {label}
+                    </label>
+                  );
+                })}
+              </div>
+              <FieldError>{errors.verificationChoice}</FieldError>
+              {values.verificationChoice === "scheduled" &&
+                (offlinePreview ? (
+                  <p className="mt-3 text-sm text-ink-soft">
+                    Available callback times cannot be loaded in preview mode.
+                  </p>
+                ) : (
                   <CallbackPicker
                     key={slotsRun}
                     value={values.callbackAt}
                     error={errors.callbackAt}
                     onChange={(iso) => set("callbackAt", iso)}
                   />
-                  ))}
-              </fieldset>
+                ))}
+            </fieldset>
 
-              <div className="grid gap-3 border-t border-line pt-4 text-sm">
-                <CheckField
-                  name="consentApplication"
-                  checked={values.consentApplication}
-                  error={errors.consentApplication}
-                  onChange={(e) => set("consentApplication", e.target.checked)}
-                >
-                  {config.consents.application.text}
-                </CheckField>
-                <CheckField
-                  name="consentMarketing"
-                  checked={values.consentMarketing}
-                  onChange={(e) => set("consentMarketing", e.target.checked)}
-                >
-                  {config.consents.marketing.text}
-                </CheckField>
-                <p className="text-ink-soft">
-                  Read our{" "}
-                  <PolicyLink href="/policies/privacy">
-                    Privacy Policy
-                  </PolicyLink>
-                  ,{" "}
-                  <PolicyLink href="/policies/e-sign-consent">
-                    E-Sign Consent
-                  </PolicyLink>
-                  ,{" "}
-                  <PolicyLink href="/policies/call-sms-consent">
-                    Call and SMS Consent
-                  </PolicyLink>{" "}
-                  and{" "}
-                  <PolicyLink href="/policies/terms-of-use">
-                    Terms of Use
-                  </PolicyLink>
-                  .
-                </p>
-              </div>
-
-              {/* Hidden from people. Automated spam fills it in. */}
-              <div
-                aria-hidden="true"
-                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+            <div className="grid gap-3 border-t border-line pt-4 text-sm">
+              <CheckField
+                name="consentApplication"
+                checked={values.consentApplication}
+                error={errors.consentApplication}
+                onChange={(e) => set("consentApplication", e.target.checked)}
               >
-                <label>
-                  Leave this empty
-                  <input
-                    type="text"
-                    name="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={values.website}
-                    onChange={(e) => set("website", e.target.value)}
-                  />
-                </label>
-              </div>
-
-              <p className="rounded-cell bg-accent-tint px-4 py-3 font-semibold">
-                We need to speak with you before we can approve a loan. Approval
-                is not guaranteed.
+                {config.consents.application.text}
+              </CheckField>
+              <CheckField
+                name="consentMarketing"
+                checked={values.consentMarketing}
+                onChange={(e) => set("consentMarketing", e.target.checked)}
+              >
+                {config.consents.marketing.text}
+              </CheckField>
+              <p className="text-ink-soft">
+                Read our{" "}
+                <PolicyLink href="/policies/privacy">Privacy Policy</PolicyLink>
+                ,{" "}
+                <PolicyLink href="/policies/e-sign-consent">
+                  E-Sign Consent
+                </PolicyLink>
+                ,{" "}
+                <PolicyLink href="/policies/call-sms-consent">
+                  Call and SMS Consent
+                </PolicyLink>{" "}
+                and{" "}
+                <PolicyLink href="/policies/terms-of-use">
+                  Terms of Use
+                </PolicyLink>
+                .
               </p>
-            </>
-          )}
+            </div>
 
-          {step === 3 && config.otpRequired === false && (
-            <Turnstile key={captchaRun} onToken={setCaptcha} />
-          )}
-
-          {problem && (
-            <p
-              role="alert"
-              className="rounded-cell bg-danger-tint px-4 py-3 font-semibold"
+            {/* Hidden from people. Automated spam fills it in. */}
+            <div
+              aria-hidden="true"
+              className="absolute -left-[9999px] h-px w-px overflow-hidden"
             >
-              {problem}
-            </p>
-          )}
+              <label>
+                Leave this empty
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={values.website}
+                  onChange={(e) => set("website", e.target.value)}
+                />
+              </label>
+            </div>
 
-          <div className="flex gap-3">
-            {step > 1 && (
-              <button
-                type="button"
-                className="btn btn-big btn-quiet"
-                disabled={submitting}
-                onClick={() => window.history.back()}
-              >
-                Back
-              </button>
-            )}
+            <p className="rounded-cell bg-accent-tint px-4 py-3 font-semibold">
+              We need to speak with you before we can approve a loan. Approval
+              is not guaranteed.
+            </p>
+          </>
+        )}
+
+        {step === 3 && config.otpRequired === false && (
+          <Turnstile key={captchaRun} onToken={setCaptcha} />
+        )}
+
+        {problem && (
+          <p
+            role="alert"
+            className="rounded-cell bg-danger-tint px-4 py-3 font-semibold"
+          >
+            {problem}
+          </p>
+        )}
+
+        <div className="flex gap-3">
+          {step > 1 && (
             <button
-              type="submit"
-              className="btn btn-big btn-primary flex-1"
-              disabled={submitting || (step === 3 && offlinePreview)}
+              type="button"
+              className="btn btn-big btn-quiet"
+              disabled={submitting}
+              onClick={() => window.history.back()}
             >
-              {step < 3
-                ? "Continue"
-                : submitting
-                  ? "Sending"
-                  : offlinePreview
-                    ? "Submission unavailable"
-                    : "Submit application"}
+              Back
             </button>
-          </div>
-          {step === 1 && (
-            <p className="flex gap-2.5 border-t border-line pt-5 text-sm text-ink-soft">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 20 20"
-                className="mt-px size-4.5 shrink-0 fill-none stroke-brand stroke-[1.75]"
-              >
-                <rect x="4" y="9" width="12" height="8" rx="2" />
-                <path d="M7 9V6a3 3 0 0 1 6 0v3" />
-              </svg>
-              We never ask for your Social Security number on this form.
-            </p>
           )}
+          <button
+            type="submit"
+            className="btn btn-big btn-primary flex-1"
+            // disabled={submitting || (step === 3 && offlinePreview)}
+            disabled
+          >
+            {step < 3
+              ? "Continue"
+              : submitting
+                ? "Sending"
+                : offlinePreview
+                  ? "Submission unavailable"
+                  : "Submit application"}
+          </button>
+        </div>
+        {step === 1 && (
+          <p className="flex gap-2.5 border-t border-line pt-5 text-sm text-ink-soft">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              className="mt-px size-4.5 shrink-0 fill-none stroke-brand stroke-[1.75]"
+            >
+              <rect x="4" y="9" width="12" height="8" rx="2" />
+              <path d="M7 9V6a3 3 0 0 1 6 0v3" />
+            </svg>
+            We never ask for your Social Security number on this form.
+          </p>
+        )}
       </form>
     </Panel>
   );
