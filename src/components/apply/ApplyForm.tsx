@@ -27,6 +27,7 @@ import {
 } from "@/lib/application";
 import { readAttribution, saveAttribution } from "@/lib/attribution";
 import { browserTimeZone, formatPhone, money } from "@/lib/format";
+import { FALLBACK_PUBLIC_CONFIG } from "@/lib/fallback-public-config";
 import { metaCookies, trackingAllowed, trackLead } from "@/lib/tracking";
 import type {
   ApplicationResult,
@@ -65,8 +66,10 @@ export function ApplyForm({
   angle: Angle;
 }) {
   const router = useRouter();
-  const [config, setConfig] = useState(initialConfig);
-  const [loadError, setLoadError] = useState<string>();
+  const offlinePreview = initialConfig === null;
+  const [config, setConfig] = useState(
+    initialConfig ?? FALLBACK_PUBLIC_CONFIG,
+  );
   const [step, setStep] = useState<Step>(1);
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
   const [errors, setErrors] = useState<Errors>({});
@@ -85,12 +88,12 @@ export function ApplyForm({
   const submissionId = useRef("");
 
   async function refreshConfig() {
+    if (offlinePreview) return;
     try {
       const next = await publicApi.config();
-      setLoadError(undefined);
       applyConfig(next);
     } catch (e) {
-      setLoadError(errorMessage(e));
+      setProblem(errorMessage(e));
     }
   }
 
@@ -113,11 +116,6 @@ export function ApplyForm({
   useEffect(() => {
     openedAt.current = performance.now();
     saveAttribution();
-    if (!initialConfig) {
-      publicApi
-        .config()
-        .then(setConfig, (e: unknown) => setLoadError(errorMessage(e)));
-    }
     // The browser's Back button moves between steps, although the URL stays the same.
     const onPopState = (event: PopStateEvent) => {
       const wanted = Number(
@@ -167,7 +165,7 @@ export function ApplyForm({
     window.history.pushState({ rlStep: next }, "");
     setProblem(undefined);
     setStep(next);
-    if (next === 3) void refreshConfig();
+    if (next === 3 && !offlinePreview) void refreshConfig();
   }
 
   function showErrors(found: Errors) {
@@ -301,25 +299,16 @@ export function ApplyForm({
         {STEPS[step]}
       </h2>
 
-      {!config ? (
-        <div className="mt-5 min-h-60">
-          {loadError ? (
-            <div role="alert">
-              <p>{loadError}</p>
-              <button
-                type="button"
-                className="btn btn-primary mt-4"
-                onClick={refreshConfig}
-              >
-                Load the form again
-              </button>
-            </div>
-          ) : (
-            <p className="text-ink-soft">Loading the form</p>
-          )}
-        </div>
-      ) : (
-        <form
+      {offlinePreview && (
+        <p
+          role="status"
+          className="mt-4 rounded-cell bg-accent-tint px-4 py-3 text-sm font-semibold"
+        >
+          Preview mode: the application service is unavailable. You can view
+          the form, but applications cannot be submitted.
+        </p>
+      )}
+      <form
           ref={form}
           noValidate
           onSubmit={onSubmit}
@@ -498,14 +487,20 @@ export function ApplyForm({
                   })}
                 </div>
                 <FieldError>{errors.verificationChoice}</FieldError>
-                {values.verificationChoice === "scheduled" && (
+                {values.verificationChoice === "scheduled" &&
+                  (offlinePreview ? (
+                    <p className="mt-3 text-sm text-ink-soft">
+                      Available callback times cannot be loaded in preview
+                      mode.
+                    </p>
+                  ) : (
                   <CallbackPicker
                     key={slotsRun}
                     value={values.callbackAt}
                     error={errors.callbackAt}
                     onChange={(iso) => set("callbackAt", iso)}
                   />
-                )}
+                  ))}
               </fieldset>
 
               <div className="grid gap-3 border-t border-line pt-4 text-sm">
@@ -597,14 +592,15 @@ export function ApplyForm({
             <button
               type="submit"
               className="btn btn-big btn-primary flex-1"
-              // disabled={submitting}
-              disabled
+              disabled={submitting || (step === 3 && offlinePreview)}
             >
               {step < 3
                 ? "Continue"
                 : submitting
                   ? "Sending"
-                  : "Submit application"}
+                  : offlinePreview
+                    ? "Submission unavailable"
+                    : "Submit application"}
             </button>
           </div>
           {step === 1 && (
@@ -620,8 +616,7 @@ export function ApplyForm({
               We never ask for your Social Security number on this form.
             </p>
           )}
-        </form>
-      )}
+      </form>
     </Panel>
   );
 }
