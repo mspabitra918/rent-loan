@@ -1,0 +1,298 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-brand: #0f6a4e;
+  --color-brand-deep: #0a4f3a;
+  --color-brand-tint: #e2f1ea;
+  --color-mist: #eff5f2;
+  --color-night: #0a3329;
+  --color-accent: #f7b733;
+  --color-accent-tint: #fdf0d2;
+  --color-paper: #f5f8f6;
+  --color-ink: #10241e;
+  --color-ink-soft: #4d6058;
+  --color-line: #d9e3de;
+  --color-control: #74867e;
+  --color-danger: #b3261e;
+  --color-danger-tint: #fbeceb;
+
+  --font-display: var(--font-schibsted), "Helvetica Neue", sans-serif;
+  --font-sans: var(--font-hanken), "Helvetica Neue", sans-serif;
+
+  --radius-cell: 0.625rem;
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    /* Keeps headings clear of the sticky header. */
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  button:not(:disabled),
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  /* Two tones, so the ring shows on both light and dark backgrounds. */
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (width >= 64rem) {
+    .shell {
+      padding-inline: 2rem;
+    }
+  }
+  .section {
+    padding-block: 4rem;
+  }
+  .section-title {
+    font-size: 2rem;
+  }
+  @media (width >= 64rem) {
+    .section {
+      padding-block: 6.5rem;
+    }
+    .section-title {
+      font-size: 2.75rem;
+    }
+  }
+
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+    border: 1px solid var(--color-control);
+    border-radius: var(--radius-cell);
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    font-size: 1rem;
+    transition: border-color 120ms;
+  }
+  .input:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+  .input[aria-invalid="true"] {
+    border: 2px solid var(--color-danger);
+  }
+  .input:disabled {
+    background-color: var(--color-paper);
+    color: var(--color-ink-soft);
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2310241e' stroke-width='2'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 0.75rem;
+  }
+  .input-big {
+    min-height: 4rem;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+  .input-dense {
+    min-height: 2.5rem;
+    padding-block: 0.375rem;
+  }
+  @media (pointer: coarse) {
+    .input-dense {
+      min-height: 3rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.625rem 1.25rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius-cell);
+    font-weight: 600;
+    text-align: center;
+    transition:
+      background-color 120ms,
+      border-color 120ms;
+  }
+  .btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+  .btn-primary {
+    background: var(--color-brand);
+    color: var(--color-white);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-deep);
+  }
+  .btn-quiet {
+    border-color: var(--color-control);
+    background: var(--color-white);
+    color: var(--color-ink);
+  }
+  .btn-quiet:hover:not(:disabled) {
+    border-color: var(--color-ink);
+    background: var(--color-paper);
+  }
+  .btn-danger {
+    border-color: var(--color-danger);
+    background: var(--color-white);
+    color: var(--color-danger);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: var(--color-danger-tint);
+  }
+  .btn-big {
+    min-height: 3.5rem;
+    font-size: 1.125rem;
+  }
+  .btn-dense {
+    min-height: 2.5rem;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.9375rem;
+  }
+  @media (pointer: coarse) {
+    .btn-dense {
+      min-height: 3rem;
+    }
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: #ffc850;
+  }
+
+  .slider {
+    --fill: 0%;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    appearance: none;
+    background: linear-gradient(
+        to right,
+        var(--color-brand) var(--fill),
+        var(--color-line) var(--fill)
+      )
+      center / 100% 0.375rem no-repeat;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0.375rem solid var(--color-brand);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+  .slider::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 0.375rem solid var(--color-brand);
+    border-radius: 50%;
+    background: var(--color-white);
+  }
+
+  .link {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    text-decoration-thickness: 1px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .prose-page h2 {
+    margin-top: 2.5rem;
+    font-size: 1.375rem;
+  }
+  .prose-page h3 {
+    margin-top: 1.5rem;
+    font-size: 1.0625rem;
+  }
+  .prose-page p,
+  .prose-page ul,
+  .prose-page ol {
+    margin-top: 0.75rem;
+  }
+  .prose-page ul,
+  .prose-page ol {
+    padding-left: 1.25rem;
+  }
+  .prose-page ul {
+    list-style: disc;
+  }
+  .prose-page ol {
+    list-style: decimal;
+  }
+  .prose-page li + li {
+    margin-top: 0.375rem;
+  }
+  .prose-page a:not(.btn) {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
