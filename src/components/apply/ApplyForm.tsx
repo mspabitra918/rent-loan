@@ -26,7 +26,7 @@ import {
 } from "@/lib/application";
 import { readAttribution, saveAttribution } from "@/lib/attribution";
 import { FALLBACK_PUBLIC_CONFIG } from "@/lib/fallback-public-config";
-import { browserTimeZone, formatPhone, money } from "@/lib/format";
+import { applicantTimeZone, formatPhone, money } from "@/lib/format";
 import { metaCookies, trackingAllowed, trackLead } from "@/lib/tracking";
 import type {
   ApplicationResult,
@@ -66,7 +66,10 @@ export function ApplyForm({
 }) {
   const router = useRouter();
   const offlinePreview = initialConfig === null;
-  const [config, setConfig] = useState(initialConfig ?? FALLBACK_PUBLIC_CONFIG);
+  const normalizedInitialConfig = initialConfig
+    ? { ...initialConfig, loan: { ...initialConfig.loan, step: 500 } }
+    : FALLBACK_PUBLIC_CONFIG;
+  const [config, setConfig] = useState(normalizedInitialConfig);
   const [step, setStep] = useState<Step>(1);
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
   const [errors, setErrors] = useState<Errors>({});
@@ -95,7 +98,8 @@ export function ApplyForm({
   }
 
   function applyConfig(next: PublicConfig) {
-    setConfig(next);
+    const normalizedNext = { ...next, loan: { ...next.loan, step: 500 } };
+    setConfig(normalizedNext);
     setValues((v) => ({
       ...v,
       // Agreement only counts for the wording that was on screen.
@@ -223,7 +227,7 @@ export function ApplyForm({
           values.verificationChoice === "scheduled"
             ? values.callbackAt
             : undefined,
-        timezone: browserTimeZone(),
+        timezone: applicantTimeZone(),
         consentApplication: true,
         consentApplicationVersion: current.consents.application.version,
         consentMarketing: values.consentMarketing,
@@ -586,8 +590,8 @@ export function ApplyForm({
           <button
             type="submit"
             className="btn btn-big btn-primary flex-1"
-            // disabled={submitting || (step === 3 && offlinePreview)}
-            disabled
+            disabled={submitting || (step === 3 && offlinePreview)}
+            // disabled
           >
             {step < 3
               ? "Continue"

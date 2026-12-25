@@ -7,9 +7,26 @@ export function money(value: number, { cents = false } = {}) {
   }).format(value);
 }
 
-export function browserTimeZone() {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone || "America/New_York";
+export const BUSINESS_TIME_ZONE = "America/Chicago";
+
+const US_TIME_ZONE =
+  /^(US\/.+|America\/(New_York|Detroit|Chicago|Menominee|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Puerto_Rico|St_Thomas|Louisville|Indianapolis|Fort_Wayne|Shiprock|(Indiana|Kentucky|North_Dakota)\/.+)|Pacific\/(Honolulu|Guam|Saipan|Pago_Pago))$/;
+
+/**
+ * The applicant's time zone. Applicants live in the US, so a browser set to a
+ * zone elsewhere is treated as Central: otherwise business hours fall at night
+ * there and almost every callback time is ruled out.
+ */
+export function applicantTimeZone() {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return US_TIME_ZONE.test(zone) ? zone : BUSINESS_TIME_ZONE;
 }
+
+/** "Central Time" */
+export const timeZoneName = (timeZone: string) =>
+  new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "longGeneric" })
+    .formatToParts(new Date())
+    .find((part) => part.type === "timeZoneName")?.value ?? timeZone;
 
 function formatDate(
   iso: string | null | undefined,
@@ -103,6 +120,29 @@ export const formatPhone = (value: string) => {
   }
 
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+};
+
+export const formatPhoneForAdmin = (value: string) => {
+  let digits = value.replace(/\D/g, "");
+
+  // Remove US country code if present
+  if (digits.length === 11 && digits.startsWith("1")) {
+    digits = digits.slice(1);
+  }
+
+  digits = digits.slice(0, 10);
+
+  if (!digits) return "";
+
+  if (digits.length <= 3) {
+    return `+1 (${digits}`;
+  }
+
+  if (digits.length <= 6) {
+    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3)}`;
+  }
+
+  return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
 };
 
 /** "call_now" to "Call now" */

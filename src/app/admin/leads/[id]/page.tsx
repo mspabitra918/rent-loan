@@ -9,7 +9,7 @@ import { SelectField, TextArea, TextField } from "@/components/Field";
 import { adminSend, useAction, useLoad, useUser } from "@/lib/admin";
 import {
   duration,
-  formatPhone,
+  formatPhoneForAdmin,
   humanize,
   longDateTime,
   money,
@@ -25,7 +25,10 @@ export default function LeadPage() {
   const load = useLoad<LeadDetail>(`leads/${id}`);
   return (
     <>
-      <Link href="/admin/leads" className="link inline-flex min-h-11 items-center">
+      <Link
+        href="/admin/leads"
+        className="link inline-flex min-h-11 items-center"
+      >
         All leads
       </Link>
       <Loaded load={load}>
@@ -65,7 +68,7 @@ function Facts({ lead }: { lead: LeadDetail }) {
   const action = useAction();
   const utm = Object.entries(lead.utm ?? {}).filter(([, value]) => value);
   const rows: [string, React.ReactNode][] = [
-    ["Mobile", formatPhone(lead.phone)],
+    ["Mobile", formatPhoneForAdmin(lead.phone)],
     ["Email", lead.email],
     ["State", lead.state],
     ["Loan amount", money(lead.loanAmount)],
@@ -85,8 +88,11 @@ function Facts({ lead }: { lead: LeadDetail }) {
             onClick={() =>
               action.run(async () =>
                 setRouting(
-                  (await adminSend<{ routingNumber: string }>(`leads/${lead.id}/reveal-routing`))
-                    .routingNumber,
+                  (
+                    await adminSend<{ routingNumber: string }>(
+                      `leads/${lead.id}/reveal-routing`,
+                    )
+                  ).routingNumber,
                 ),
               )
             }
@@ -104,10 +110,14 @@ function Facts({ lead }: { lead: LeadDetail }) {
         : humanize(lead.verificationChoice),
     ],
     ["Angle", humanize(lead.angle)],
-    ["Ad parameters", utm.map(([key, value]) => `${key}: ${value}`).join(", ") || "None"],
+    [
+      "Ad parameters",
+      utm.map(([key, value]) => `${key}: ${value}`).join(", ") || "None",
+    ],
     ["Received", shortDateTime(lead.createdAt)],
   ];
-  if (lead.rejectReason) rows.unshift(["Rejected for", humanize(lead.rejectReason)]);
+  if (lead.rejectReason)
+    rows.unshift(["Rejected for", humanize(lead.rejectReason)]);
   return (
     <Panel title="Application">
       <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-5 gap-y-2">
@@ -135,7 +145,10 @@ function Calls({ lead, onLead }: Part) {
   const [seconds, setSeconds] = useState("");
   const action = useAction();
   return (
-    <Panel title="Calls" note={`Time zone: ${lead.timezone?.replaceAll("_", " ") ?? "unknown"}. We only call from 8am to 9pm there.`}>
+    <Panel
+      title="Calls"
+      note={`Time zone: ${lead.timezone?.replaceAll("_", " ") ?? "unknown"}. We only call from 8am to 9pm there.`}
+    >
       <CallButton leadId={lead.id} />
       <form
         className="mt-5 grid gap-3 border-t border-line pt-4"
@@ -143,8 +156,15 @@ function Calls({ lead, onLead }: Part) {
           e.preventDefault();
           void action.run(async () => {
             const durationSeconds =
-              outcome === "answered" ? Number(minutes || 0) * 60 + Number(seconds || 0) : 0;
-            onLead(await adminSend(`leads/${lead.id}/calls`, { outcome, durationSeconds }));
+              outcome === "answered"
+                ? Number(minutes || 0) * 60 + Number(seconds || 0)
+                : 0;
+            onLead(
+              await adminSend(`leads/${lead.id}/calls`, {
+                outcome,
+                durationSeconds,
+              }),
+            );
             setMinutes("");
             setSeconds("");
           }, "Call saved");
@@ -193,10 +213,12 @@ function Calls({ lead, onLead }: Part) {
           {lead.calls.map((call) => (
             <li key={call.id} className="py-2.5">
               {humanize(call.outcome)}
-              {call.durationSeconds > 0 && `, ${duration(call.durationSeconds)}`} (
-              {humanize(call.direction).toLowerCase()})
+              {call.durationSeconds > 0 &&
+                `, ${duration(call.durationSeconds)}`}{" "}
+              ({humanize(call.direction).toLowerCase()})
               <span className="block text-ink-soft">
-                {shortDateTime(call.startedAt)}, {call.agent ?? "from the phone system"}
+                {shortDateTime(call.startedAt)},{" "}
+                {call.agent ?? "from the phone system"}
               </span>
             </li>
           ))}
@@ -225,7 +247,8 @@ function Status({ lead, onLead }: Part) {
               disabled={action.busy}
               onClick={() =>
                 action.run(
-                  async () => onLead(await adminSend(`leads/${lead.id}/verified`)),
+                  async () =>
+                    onLead(await adminSend(`leads/${lead.id}/verified`)),
                   "Marked as verified",
                 )
               }
@@ -233,7 +256,8 @@ function Status({ lead, onLead }: Part) {
               Mark as verified
             </button>
             <p className="mt-1.5 text-sm text-ink-soft">
-              Needed before approval. Confirm identity, income and bank details first.
+              Needed before approval. Confirm identity, income and bank details
+              first.
             </p>
           </div>
         ))}
@@ -262,7 +286,10 @@ function Status({ lead, onLead }: Part) {
             label="Move to"
             placeholder="Choose"
             value={status}
-            options={lead.allowedStatuses.map((value) => ({ value, label: value }))}
+            options={lead.allowedStatuses.map((value) => ({
+              value,
+              label: value,
+            }))}
             hint={
               status === "Declined"
                 ? "If decline notices are switched on, the applicant is emailed now."
@@ -303,7 +330,9 @@ function Notes({ lead, onLead }: Part) {
         onSubmit={(e) => {
           e.preventDefault();
           void action.run(async () => {
-            onLead(await adminSend(`leads/${lead.id}/notes`, { body: body.trim() }));
+            onLead(
+              await adminSend(`leads/${lead.id}/notes`, { body: body.trim() }),
+            );
             setBody("");
           });
         }}
@@ -348,7 +377,9 @@ function History({ lead }: { lead: LeadDetail }) {
         {lead.history.map((entry) => (
           <li key={entry.id} className="py-2.5 first:pt-0">
             {entry.from ? `${entry.from} to ${entry.to}` : entry.to}
-            {entry.reason && <span className="block text-sm">{entry.reason}</span>}
+            {entry.reason && (
+              <span className="block text-sm">{entry.reason}</span>
+            )}
             <span className="block text-sm text-ink-soft">
               {entry.author}, {shortDateTime(entry.createdAt)}
             </span>
@@ -371,7 +402,10 @@ function OptOut({ lead, reload }: { lead: LeadDetail; reload: () => void }) {
       reload();
     });
   return (
-    <Panel title="Do not contact" note="Use this as soon as someone asks us to stop.">
+    <Panel
+      title="Do not contact"
+      note="Use this as soon as someone asks us to stop."
+    >
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
@@ -407,9 +441,10 @@ function Consents({ lead }: { lead: LeadDetail }) {
           <div className="mt-2 text-sm">
             <p>{consent.wording}</p>
             <p className="mt-2 break-words text-ink-soft">
-              {shortDateTime(consent.createdAt)} (local {timeOnly(consent.createdAt, lead.timezone ?? undefined)}
-              ). IP {consent.ip ?? "not recorded"}. Wording {consent.version}. Page{" "}
-              {consent.pageVersion}.
+              {shortDateTime(consent.createdAt)} (local{" "}
+              {timeOnly(consent.createdAt, lead.timezone ?? undefined)}
+              ). IP {consent.ip ?? "not recorded"}. Wording {consent.version}.
+              Page {consent.pageVersion}.
             </p>
           </div>
         </details>

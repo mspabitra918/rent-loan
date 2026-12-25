@@ -56,7 +56,7 @@ const STATE_NAMES = [
 
 export const FALLBACK_PUBLIC_CONFIG: PublicConfig = {
   otpRequired: true,
-  loan: { min: 2000, max: 50000, step: 100 },
+  loan: { min: 2000, max: 50000, step: 500 },
   states: STATE_NAMES.map(([code, name]) => ({ code, name, served: false })),
   employmentTypes: [
     { value: "full_time", label: "Full-time" },
@@ -88,7 +88,7 @@ export const FALLBACK_PUBLIC_CONFIG: PublicConfig = {
   },
   calling: {
     isOpen: false,
-    hoursText: "Monday to Friday, 9am to 6pm Central Time",
+    hoursText: "Monday to Friday, 9am to 9pm Central Time",
     timezone: "America/Chicago",
   },
 };

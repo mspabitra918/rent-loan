@@ -2,15 +2,34 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Badge, DataTable, Loaded, Outcome, PageHead, Pager } from "@/components/admin/ui";
+import {
+  Badge,
+  DataTable,
+  Loaded,
+  Outcome,
+  PageHead,
+  Pager,
+} from "@/components/admin/ui";
 import { SelectField, TextField } from "@/components/Field";
 import { ANGLE_KEYS } from "@/config/angles";
 import { adminDownload, query, useAction, useLoad, useUser } from "@/lib/admin";
-import { formatPhone, humanize, money, shortDateTime } from "@/lib/format";
+import {
+  formatPhoneForAdmin,
+  humanize,
+  money,
+  shortDateTime,
+} from "@/lib/format";
 import { type LeadRow, STATUSES } from "@/lib/types";
 
 type Page = { items: LeadRow[]; total: number; page: number; pageSize: number };
-const NO_FILTERS = { search: "", status: "", angle: "", state: "", from: "", to: "" };
+const NO_FILTERS = {
+  search: "",
+  status: "",
+  angle: "",
+  state: "",
+  from: "",
+  to: "",
+};
 
 export default function LeadsPage() {
   const user = useUser();
@@ -43,7 +62,9 @@ export default function LeadsPage() {
               className="btn btn-quiet btn-dense"
               disabled={download.busy}
               onClick={() =>
-                download.run(() => adminDownload(`leads/export${query(filters)}`, "leads.csv"))
+                download.run(() =>
+                  adminDownload(`leads/export${query(filters)}`, "leads.csv"),
+                )
               }
             >
               Export these as CSV
@@ -75,9 +96,17 @@ export default function LeadsPage() {
           {...field("angle")}
           label="Angle"
           placeholder="Any"
-          options={ANGLE_KEYS.map((value) => ({ value, label: humanize(value) }))}
+          options={ANGLE_KEYS.map((value) => ({
+            value,
+            label: humanize(value),
+          }))}
         />
-        <TextField {...field("state")} label="State" maxLength={2} placeholder="TX" />
+        <TextField
+          {...field("state")}
+          label="State"
+          maxLength={2}
+          placeholder="TX"
+        />
         <TextField {...field("from")} label="From" type="date" />
         <TextField {...field("to")} label="To" type="date" />
         <div className="flex gap-2">
@@ -100,27 +129,47 @@ export default function LeadsPage() {
           <>
             <DataTable
               label="Leads"
-              head={["Applicant", "Contact", "Loan", "Status", "Call choice", "Angle", "Received"]}
+              head={[
+                "Applicant",
+                "Contact",
+                "Loan",
+                "Status",
+                "Call choice",
+                "Angle",
+                "Received",
+              ]}
               empty={data.items.length === 0 && "No leads match."}
             >
               {data.items.map((lead) => (
                 <tr key={lead.id}>
                   <td>
-                    <Link href={`/admin/leads/${lead.id}`} className="link font-semibold">
+                    <Link
+                      href={`/admin/leads/${lead.id}`}
+                      className="link font-semibold"
+                    >
                       {lead.firstName} {lead.lastName}
                     </Link>
-                    <span className="block text-sm text-ink-soft">{lead.reference}</span>
+                    <span className="block text-sm text-ink-soft">
+                      {lead.reference}
+                    </span>
                   </td>
                   <td>
-                    <span className="whitespace-nowrap">{formatPhone(lead.phone)}</span>
-                    <span className="block text-sm text-ink-soft">{lead.email}</span>
+                    <span className="whitespace-nowrap">
+                      {formatPhoneForAdmin(lead.phone)}
+                    </span>
+                    <span className="block text-sm text-ink-soft">
+                      {lead.email}
+                    </span>
                   </td>
                   <td>
                     {money(lead.loanAmount)}
-                    <span className="block text-sm text-ink-soft">{lead.state}</span>
+                    <span className="block text-sm text-ink-soft">
+                      {lead.state}
+                    </span>
                   </td>
                   <td>
-                    <Badge>{lead.status}</Badge> {lead.doNotCall && <Badge>Do not call</Badge>}
+                    <Badge>{lead.status}</Badge>{" "}
+                    {lead.doNotCall && <Badge>Do not call</Badge>}
                   </td>
                   <td>
                     {humanize(lead.verificationChoice)}
@@ -131,7 +180,9 @@ export default function LeadsPage() {
                     )}
                   </td>
                   <td>{humanize(lead.angle)}</td>
-                  <td className="whitespace-nowrap">{shortDateTime(lead.createdAt)}</td>
+                  <td className="whitespace-nowrap">
+                    {shortDateTime(lead.createdAt)}
+                  </td>
                 </tr>
               ))}
             </DataTable>

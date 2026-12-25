@@ -18,7 +18,9 @@ function Item({ item, now }: { item: QueueItem; now: boolean }) {
           <span className={late ? "text-danger" : undefined}>
             {duration(item.waitingSeconds)}
             <span className="block font-sans text-sm font-normal">
-              {item.verificationChoice === "call_now" ? "Asked for a call now" : "Asked for 5 minutes"}
+              {item.verificationChoice === "call_now"
+                ? "Asked for a call now"
+                : "Asked for 5 minutes"}
             </span>
           </span>
         ) : (
@@ -30,7 +32,8 @@ function Item({ item, now }: { item: QueueItem; now: boolean }) {
           {item.firstName} {item.lastName}
         </Link>
         <p className="text-sm text-ink-soft">
-          {money(item.loanAmount)}, {item.state}, {humanize(item.angle)} ad. {item.reference}
+          {money(item.loanAmount)}, {item.state}, {humanize(item.angle)} ad.{" "}
+          {item.reference}
         </p>
       </div>
       <CallButton leadId={item.id} />
@@ -38,7 +41,15 @@ function Item({ item, now }: { item: QueueItem; now: boolean }) {
   );
 }
 
-function List({ title, items, now }: { title: string; items: QueueItem[]; now: boolean }) {
+function List({
+  title,
+  items,
+  now,
+}: {
+  title: string;
+  items: QueueItem[];
+  now: boolean;
+}) {
   return (
     <section className="overflow-hidden rounded-cell border border-line bg-white">
       <h2 className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5 text-[1.0625rem] sm:px-5">
@@ -75,7 +86,11 @@ export default function QueuePage() {
         {(queue) => (
           <div className="grid items-start gap-6 xl:grid-cols-2">
             <List title="Call now" items={queue.callNow} now />
-            <List title="Callbacks, in the applicant's time" items={queue.callbacks} now={false} />
+            <List
+              title="Callbacks, in the applicant's time"
+              items={queue.callbacks}
+              now={false}
+            />
           </div>
         )}
       </Loaded>
