@@ -29,7 +29,7 @@ export const LANDING_FAQS: Faq[] = [
   {
     question: "Which bank accounts can I use?",
     answer:
-      "A checking or savings account in your name at a US bank or credit union. We cannot accept prepaid cards, or some online banks and banking apps.",
+      "A checking or savings account in your name at a US bank or credit union. We cannot accept prepaid cards, online banks or banking apps.",
   },
 ];
 

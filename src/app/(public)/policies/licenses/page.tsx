@@ -10,7 +10,6 @@ export const metadata: Metadata = {
 export default function LicensesPage() {
   return (
     <InfoPage policy title="Licenses and State Disclosures">
-      <p>NMLS ID: {site.nmlsId}</p>
       <h2>State licenses</h2>
       {site.licenses.length === 0 ? (
         <p>[License number and regulator for each state served]</p>
@@ -31,12 +30,14 @@ export default function LicensesPage() {
       <p>[Disclosures each state requires, from legal]</p>
       <h2>Equal credit opportunity</h2>
       <p>
-        The federal Equal Credit Opportunity Act prohibits creditors from discriminating against
-        credit applicants on the basis of race, color, religion, national origin, sex, marital status
-        or age (provided the applicant has the capacity to enter into a binding contract); because all
-        or part of the applicant&apos;s income derives from any public assistance program; or because
-        the applicant has in good faith exercised any right under the Consumer Credit Protection Act.
-        The federal agency that administers compliance with this law concerning this creditor is
+        The federal Equal Credit Opportunity Act prohibits creditors from
+        discriminating against credit applicants on the basis of race, color,
+        religion, national origin, sex, marital status or age (provided the
+        applicant has the capacity to enter into a binding contract); because
+        all or part of the applicant&apos;s income derives from any public
+        assistance program; or because the applicant has in good faith exercised
+        any right under the Consumer Credit Protection Act. The federal agency
+        that administers compliance with this law concerning this creditor is
         [federal agency, from legal].
       </p>
     </InfoPage>

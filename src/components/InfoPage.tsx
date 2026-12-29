@@ -30,7 +30,11 @@ export function InfoPage({
                 {site.companyName}. Effective {site.policiesUpdated}.
               </p>
             )}
-            {intro && <div className="mt-5 max-w-2xl text-lg text-ink-soft">{intro}</div>}
+            {intro && (
+              <div className="mt-5 max-w-2xl text-lg text-ink-soft">
+                {intro}
+              </div>
+            )}
           </div>
         </div>
         <div
@@ -38,12 +42,14 @@ export function InfoPage({
         >
           {policy && <PolicyNav />}
           <div className={policy ? "max-w-3xl" : undefined}>
-            {!site.legalApproved && (
+            {/* {!site.legalApproved && (
               <p className="rounded-cell bg-accent-tint px-4 py-3 font-semibold">
                 Draft: pending legal approval
               </p>
-            )}
-            <div className={`prose-page ${policy ? "mt-2" : "mt-8 lg:mt-10"}`}>{children}</div>
+            )} */}
+            <div className={`prose-page ${policy ? "mt-2" : "mt-8 lg:mt-10"}`}>
+              {children}
+            </div>
           </div>
         </div>
       </main>

@@ -395,14 +395,18 @@ function Hours({ settings }: { settings: Settings }) {
 }
 
 const MESSAGES = [
-  ["bank", "Blocked bank"],
+  ["bank", "Online or blocked bank"],
+  ["prepaid", "Prepaid card"],
   ["duplicate", "Duplicate application"],
 ] as const;
 
 function Messages({ settings }: { settings: Settings }) {
   const [messages, setMessages] = useState(settings.rejectionMessages);
   return (
-    <Panel title="Messages to rejected applicants">
+    <Panel
+      title="Messages to rejected applicants"
+      note="In the duplicate message, {{days}} is filled in with the number of days duplicates are blocked for."
+    >
       <SettingsForm value={() => ({ rejectionMessages: messages })}>
         {MESSAGES.map(([key, label]) => (
           <TextArea
@@ -427,7 +431,7 @@ function Decline({ settings }: { settings: Settings }) {
   return (
     <Panel
       title="Decline notice email"
-      note="Sent when screening rejects an application or an underwriter declines it. {{firstName}} and {{reference}} are filled in for you."
+      note="Sent when screening rejects an application or an underwriter declines it, in place of the general status email. {{firstName}} and {{reference}} are filled in for you."
     >
       <SettingsForm value={() => ({ declineNotice: notice })}>
         <TextField

@@ -32,7 +32,7 @@ const ELIGIBILITY = [
   "You are at least 18, or the legal age for a loan in your state",
   "You live in a state where we lend",
   "You have regular income",
-  "You have a checking or savings account in your name. We cannot use prepaid cards, or some online banks and apps",
+  "You have a checking or savings account in your name. We cannot use prepaid cards, online banks or banking apps",
   "You have a US mobile number we can call",
 ];
 

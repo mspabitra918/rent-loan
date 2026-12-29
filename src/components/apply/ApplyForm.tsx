@@ -488,19 +488,14 @@ export function ApplyForm({
                 })}
               </div>
               <FieldError>{errors.verificationChoice}</FieldError>
-              {values.verificationChoice === "scheduled" &&
-                (offlinePreview ? (
-                  <p className="mt-3 text-sm text-ink-soft">
-                    Available callback times cannot be loaded in preview mode.
-                  </p>
-                ) : (
-                  <CallbackPicker
-                    key={slotsRun}
-                    value={values.callbackAt}
-                    error={errors.callbackAt}
-                    onChange={(iso) => set("callbackAt", iso)}
-                  />
-                ))}
+              {values.verificationChoice === "scheduled" && (
+                <CallbackPicker
+                  key={slotsRun}
+                  value={values.callbackAt}
+                  error={errors.callbackAt}
+                  onChange={(iso) => set("callbackAt", iso)}
+                />
+              )}
             </fieldset>
 
             <div className="grid gap-3 border-t border-line pt-4 text-sm">
@@ -655,7 +650,7 @@ function Stopped({ result }: { result: ApplicationResult }) {
     <Panel>
       <h2 id="apply-heading" ref={heading} tabIndex={-1} className="text-2xl">
         {result.outcome === "duplicate"
-          ? "You have already applied"
+          ? "You are not eligible to apply right now"
           : "We cannot take this application further"}
       </h2>
       <p className="mt-3 text-lg">{result.message}</p>
@@ -663,7 +658,8 @@ function Stopped({ result }: { result: ApplicationResult }) {
         <p className="mt-3">Your reference is {result.reference}.</p>
       )}
       <p className="mt-5 border-t border-line pt-5">
-        Questions? Call us on <PhoneLink />, or see{" "}
+        {result.outcome === "duplicate" ? "Customer service:" : "Questions? Call us on"}{" "}
+        <PhoneLink />, or see{" "}
         <PolicyLink href="/faqs#complaints">how to complain</PolicyLink>.
       </p>
     </Panel>

@@ -195,6 +195,7 @@ export type Settings = {
   declineNotice: { enabled: boolean; subject: string; body: string };
   rejectionMessages: {
     bank: string;
+    prepaid: string;
     duplicate: string;
   };
 };

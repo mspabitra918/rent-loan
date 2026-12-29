@@ -1,3 +1,4 @@
+import { site } from "@/config/site";
 import type { PublicConfig } from "@/lib/types";
 
 const STATE_NAMES = [
@@ -74,16 +75,17 @@ export const FALLBACK_PUBLIC_CONFIG: PublicConfig = {
   accountTypes: [
     { value: "checking", label: "Checking account" },
     { value: "savings", label: "Savings account" },
+    { value: "online_bank", label: "Online bank or banking app" },
     { value: "prepaid", label: "Prepaid card" },
   ],
   consents: {
     application: {
       version: "preview-only",
-      text: "I agree that [Company legal name] may call and text me at the mobile number I gave about this loan application, including by automated technology or prerecorded message. Message and data rates may apply. Message frequency varies. I can reply STOP to end texts.",
+      text: `I agree that ${site.companyName} may call and text me at the mobile number I gave about this loan application, including by automated technology or prerecorded message. Message and data rates may apply. Message frequency varies. I can reply STOP to end texts.`,
     },
     marketing: {
       version: "preview-only",
-      text: "Optional: I agree that [Company legal name] may call and text me at the mobile number I gave with marketing offers, including by automated technology or prerecorded message. My consent is not a condition of getting a loan. Message and data rates may apply. I can reply STOP to end texts.",
+      text: `Optional: I agree that ${site.companyName} may call and text me at the mobile number I gave with marketing offers, including by automated technology or prerecorded message. My consent is not a condition of getting a loan. Message and data rates may apply. I can reply STOP to end texts.`,
     },
   },
   calling: {
