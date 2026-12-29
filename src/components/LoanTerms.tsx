@@ -1,6 +1,7 @@
 import { CostCalculator } from "@/components/CostCalculator";
 import { site } from "@/config/site";
 import type { LoanExample } from "@/lib/loan";
+import { FALLBACK_PUBLIC_CONFIG } from "@/lib/fallback-public-config";
 import { loanTermsText } from "@/lib/terms";
 import type { PublicConfig } from "@/lib/types";
 
@@ -26,8 +27,12 @@ export function LoanFacts({ className = "" }: { className?: string }) {
   );
 }
 
-/** Worked repayment example. People can change the amount and length once the limits are known. */
-export function LoanTerms({ limits }: { limits?: PublicConfig["loan"] }) {
+/** Worked repayment example. Uses the fallback loan limits when the API cannot be reached. */
+export function LoanTerms({
+  limits = FALLBACK_PUBLIC_CONFIG.loan,
+}: {
+  limits?: PublicConfig["loan"];
+}) {
   const { example, termMonths, fees } = site.loanTerms;
   if (example) {
     return <CostCalculator example={example} termMonths={termMonths} fees={fees} limits={limits} />;
