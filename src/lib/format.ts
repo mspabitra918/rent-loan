@@ -65,20 +65,6 @@ export const longDateTime = (iso?: string | null, timeZone?: string | null) => {
   return day && `${day} at ${time}`;
 };
 
-/** "Mar 3, 2:30 PM CST" */
-export const shortDateTime = (iso?: string | null, timeZone?: string | null) =>
-  formatDate(
-    iso,
-    {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-      timeZoneName: "short",
-    },
-    timeZone,
-  );
-
 export const timeOnly = (iso: string, timeZone?: string) =>
   formatDate(iso, { hour: "numeric", minute: "2-digit" }, timeZone);
 
@@ -100,16 +86,6 @@ export function dayParts(iso: string, timeZone?: string) {
   };
 }
 
-export function duration(totalSeconds: number) {
-  const seconds = Math.max(0, Math.floor(totalSeconds));
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  if (h) return `${h} h ${m} min`;
-  if (m) return `${m} min ${s} s`;
-  return `${s} s`;
-}
-
 export const formatPhone = (value: string) => {
   const digits = value.replace(/\D/g, "").slice(0, 10);
 
@@ -121,36 +97,6 @@ export const formatPhone = (value: string) => {
 
   return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
 };
-
-export const formatPhoneForAdmin = (value: string) => {
-  let digits = value.replace(/\D/g, "");
-
-  // Remove US country code if present
-  if (digits.length === 11 && digits.startsWith("1")) {
-    digits = digits.slice(1);
-  }
-
-  digits = digits.slice(0, 10);
-
-  if (!digits) return "";
-
-  if (digits.length <= 3) {
-    return `+1 (${digits}`;
-  }
-
-  if (digits.length <= 6) {
-    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3)}`;
-  }
-
-  return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
-};
-
-/** "call_now" to "Call now" */
-export function humanize(value: string | null | undefined) {
-  if (!value) return "";
-  const text = value.replace(/[_-]+/g, " ").trim();
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
 
 export function listOf(items: string[]) {
   return new Intl.ListFormat("en-US", {

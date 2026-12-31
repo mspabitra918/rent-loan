@@ -9,37 +9,35 @@ const TURNSTILE = "https://challenges.cloudflare.com";
 
 /**
  * 'unsafe-inline' for scripts is needed because Next.js writes inline
- * bootstrap scripts into prerendered pages. Third-party hosts are listed only
- * for public pages; the admin panel allows none.
+ * bootstrap scripts into prerendered pages.
  */
-function csp({ thirdParties }: { thirdParties: boolean }) {
-  const extra = (...hosts: string[]) => (thirdParties ? hosts : []);
-  const directives: Record<string, string[]> = {
-    "default-src": ["'self'"],
-    "script-src": [
-      "'self'",
-      "'unsafe-inline'",
-      ...(isDev ? ["'unsafe-eval'"] : []),
-      ...extra(META_SCRIPT, TURNSTILE),
-    ],
-    "style-src": ["'self'", "'unsafe-inline'"],
-    "img-src": ["'self'", "data:", ...extra(META_BEACON)],
-    "font-src": ["'self'"],
-    "connect-src": [
-      "'self'",
-      ...(isDev ? ["ws:"] : []),
-      ...extra(META_BEACON, META_SCRIPT, TURNSTILE),
-    ],
-    "frame-src": thirdParties ? [TURNSTILE] : ["'none'"],
-    "object-src": ["'none'"],
-    "base-uri": ["'self'"],
-    "form-action": ["'self'"],
-    "frame-ancestors": ["'none'"],
-  };
-  return Object.entries(directives)
-    .map(([name, values]) => `${name} ${values.join(" ")}`)
-    .join("; ");
-}
+const csp = Object.entries({
+  "default-src": ["'self'"],
+  "script-src": [
+    "'self'",
+    "'unsafe-inline'",
+    ...(isDev ? ["'unsafe-eval'"] : []),
+    META_SCRIPT,
+    TURNSTILE,
+  ],
+  "style-src": ["'self'", "'unsafe-inline'"],
+  "img-src": ["'self'", "data:", META_BEACON],
+  "font-src": ["'self'"],
+  "connect-src": [
+    "'self'",
+    ...(isDev ? ["ws:"] : []),
+    META_BEACON,
+    META_SCRIPT,
+    TURNSTILE,
+  ],
+  "frame-src": [TURNSTILE],
+  "object-src": ["'none'"],
+  "base-uri": ["'self'"],
+  "form-action": ["'self'"],
+  "frame-ancestors": ["'none'"],
+})
+  .map(([name, values]) => `${name} ${values.join(" ")}`)
+  .join("; ");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -51,7 +49,7 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          { key: "Content-Security-Policy", value: csp({ thirdParties: true }) },
+          { key: "Content-Security-Policy", value: csp },
           {
             key: "Strict-Transport-Security",
             value: "max-age=63072000; includeSubDomains",
@@ -63,15 +61,6 @@ const nextConfig: NextConfig = {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
           },
-        ],
-      },
-      {
-        // Listed second so its policy replaces the public one.
-        source: "/admin/:path*",
-        headers: [
-          { key: "Content-Security-Policy", value: csp({ thirdParties: false }) },
-          { key: "X-Robots-Tag", value: "noindex, nofollow" },
-          { key: "Cache-Control", value: "no-store" },
         ],
       },
     ];

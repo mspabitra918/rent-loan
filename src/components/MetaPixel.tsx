@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { trackPageView } from "@/lib/tracking";
 
-/** Sends one PageView for each public page. Not used in the admin panel. */
+/** Sends one PageView for each public page. */
 export function MetaPixel() {
   const pathname = usePathname();
   const lastTracked = useRef<string | null>(null);
