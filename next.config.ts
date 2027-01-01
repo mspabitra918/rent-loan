@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 const backendUrl = (process.env.BACKEND_URL || "http://localhost:4000").replace(/\/$/, "");
+// The browser calls this address directly when it is set, so the CSP must allow it.
+const publicApiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 const META_SCRIPT = "https://connect.facebook.net";
 const META_BEACON = "https://www.facebook.com";
@@ -26,6 +28,7 @@ const csp = Object.entries({
   "connect-src": [
     "'self'",
     ...(isDev ? ["ws:"] : []),
+    ...(publicApiUrl ? [new URL(publicApiUrl).origin] : []),
     META_BEACON,
     META_SCRIPT,
     TURNSTILE,

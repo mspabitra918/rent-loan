@@ -5,6 +5,9 @@ import type {
   PublicConfig,
 } from "@/lib/types";
 
+/** Public API address. Empty means this site's own /api, forwarded by Next.js. */
+const API_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -41,11 +44,11 @@ async function toApiError(response: Response) {
   return new ApiError(detail, response.status, body?.code);
 }
 
-/** Fetch from our own /api, turning every failure into an ApiError. */
+/** Fetch from the API, turning every failure into an ApiError. */
 export async function requestRaw(path: string, init: RequestInit = {}) {
   let response: Response;
   try {
-    response = await fetch(path, { cache: "no-store", credentials: "same-origin", ...init });
+    response = await fetch(`${API_URL}${path}`, { cache: "no-store", credentials: "same-origin", ...init });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(
